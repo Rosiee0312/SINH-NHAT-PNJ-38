@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sinh Nhật PNJ – Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy-950: #050D1A;
+  --navy-900: #0B1729;
+  --navy-800: #0F2040;
+  --navy-700: #163358;
+  --navy-600: #1E4A7A;
+  --navy-500: #2563A8;
+  --navy-400: #3B80D0;
+  --navy-300: #6BAAE8;
+  --navy-200: #A8CDF5;
+  --navy-100: #D4E8FB;
+  --navy-50:  #EBF4FD;
+  --gold:     #A07820;
+  --gold-l:   #B8920A;
+  --gold-d:   #7A5C08;
+  --green:    #1A7A4A;
+  --green-l:  #1A8A50;
+  --red:      #B52C2C;
+  --red-l:    #C83030;
+  --bg:       #F0F4FA;
+  --bg2:      #FFFFFF;
+  --bg3:      #F7F9FD;
+  --border:   rgba(30,74,140,0.12);
+  --border2:  rgba(30,74,140,0.25);
+  --text:     #0F1E35;
+  --text2:    #3A5580;
+  --text3:    #7090B8;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:13px;min-height:100vh;}
+
+/* ── HEADER ── */
+header{
+  background:#FFFFFF;
+  border-bottom:1px solid var(--border2);
+  padding:0 32px;height:60px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;
+  box-shadow:0 1px 8px rgba(30,74,140,0.08);
+}
+.hd-left{display:flex;align-items:center;gap:14px;}
+.pnj-badge{
+  width:36px;height:36px;border-radius:8px;
+  background:var(--navy-700);
+  border:1px solid var(--navy-600);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Sora',sans-serif;font-size:11px;font-weight:800;
+  color:#F0BE5C;letter-spacing:0.5px;
+}
+.hd-title{font-family:'Sora',sans-serif;font-size:16px;font-weight:700;color:var(--text);}
+.hd-sub{font-size:11px;color:var(--text3);margin-top:1px;letter-spacing:0.5px;}
+.hd-right{display:flex;align-items:center;gap:10px;}
+.live-pill{
+  display:flex;align-items:center;gap:5px;
+  background:rgba(26,138,80,0.1);border:1px solid rgba(26,138,80,0.3);
+  border-radius:20px;padding:4px 10px;font-size:10px;color:#1A7A4A;
+  letter-spacing:0.5px;text-transform:uppercase;font-weight:600;
+}
+.live-dot{width:5px;height:5px;border-radius:50%;background:#1A8A50;animation:pulse 1.6s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.25}}
+.updated-txt{font-size:11px;color:var(--text3);}
+
+/* ── MAIN ── */
+main{padding:28px 32px 100px;max-width:1440px;margin:0 auto;}
+
+/* ── SECTION LABEL ── */
+.section-hd{
+  display:flex;align-items:center;gap:10px;
+  margin:0 0 14px;
+}
+.section-hd .bar{width:3px;height:18px;background:var(--navy-500);border-radius:2px;}
+.section-hd h2{font-family:'Sora',sans-serif;font-size:13px;font-weight:700;color:var(--navy-600);text-transform:uppercase;letter-spacing:1px;}
+.divider{height:1px;background:var(--border);margin:28px 0;}
+
+/* ── KPI GRID ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px;}
+.kpi-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:880px){.kpi-grid{grid-template-columns:repeat(2,1fr);}.kpi-grid-2{grid-template-columns:1fr;}}
+.kpi{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:10px;padding:18px 20px;
+  position:relative;overflow:hidden;
+  transition:border-color .2s;
+  box-shadow:0 1px 4px rgba(30,74,140,0.06);
+}
+.kpi::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--navy-500),transparent);
+}
+.kpi:hover{border-color:var(--border2);}
+.kpi-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:8px;font-weight:600;}
+.kpi-val{font-family:'Sora',sans-serif;font-size:26px;font-weight:800;color:var(--text);line-height:1;}
+.kpi-val.md{font-size:20px;}
+.kpi-foot{display:flex;align-items:center;gap:6px;margin-top:7px;}
+.chip{font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;letter-spacing:0.3px;}
+.chip-up{background:rgba(26,122,74,0.12);color:#1A7A4A;}
+.chip-dn{background:rgba(181,44,44,0.12);color:#C83030;}
+.chip-nu{background:rgba(70,110,160,0.1);color:var(--text3);}
+.kpi-foot-lbl{font-size:11px;color:var(--text3);}
+
+/* progress */
+.prog-wrap{margin-top:14px;}
+.prog-row{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-bottom:5px;}
+.prog-bar{height:5px;background:rgba(255,255,255,0.06);border-radius:10px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--navy-500),var(--navy-300));transition:width .7s ease;}
+.prog-fill.g{background:linear-gradient(90deg,var(--green),var(--green-l));}
+.prog-fill.r{background:linear-gradient(90deg,var(--red),var(--red-l));}
+
+/* ── BIG 3 METRIC CARDS ── */
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:0;}
+@media(max-width:900px){.big3{grid-template-columns:1fr;}}
+.metric-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:12px;
+  padding:26px 28px;position:relative;overflow:hidden;transition:border-color .2s;
+  box-shadow:0 1px 6px rgba(30,74,140,0.07);
+}
+.metric-card:hover{border-color:var(--border2);}
+.metric-card.dt-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--navy-500),var(--navy-400),transparent);}
+.metric-card.khm-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--gold-l),transparent);}
+.metric-card.khc-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#1A8A8A,#30B0B0,transparent);}
+.mc-label{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--text3);margin-bottom:12px;font-weight:700;}
+.mc-value{font-family:'Sora',sans-serif;font-size:40px;font-weight:800;line-height:1;margin-bottom:22px;}
+/* inline detail lines */
+.mc-lines{margin-top:16px;border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:6px;}
+.mc-line{font-size:12px;color:var(--text2);line-height:1.5;}
+.mc-line strong{font-weight:700;color:var(--text);}
+.mc-line .v-gold{color:var(--gold);font-weight:700;}
+.mc-line .up{color:#1A7A4A;font-weight:700;}
+.mc-line .dn{color:#C83030;font-weight:700;}
+.mc-line .nu{color:var(--text3);font-weight:700;}
+
+/* ── KH BREAKDOWN ── */
+.kh-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:18px 20px;}
+.kh-card-title{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:14px;font-weight:600;}
+.kh-split{display:flex;align-items:center;gap:18px;}
+.donut-wrap{position:relative;flex-shrink:0;}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.donut-val{font-family:'Sora',sans-serif;font-size:15px;font-weight:800;color:var(--text);}
+.donut-sub{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;}
+.kh-legend{flex:1;}
+.leg-row{display:flex;align-items:center;gap:7px;margin-bottom:7px;font-size:12px;}
+.leg-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.leg-lbl{color:var(--text2);flex:1;}
+.leg-val{font-weight:600;color:var(--text);}
+.leg-pct{font-size:10px;font-weight:600;}
+.sep{height:1px;background:var(--border);margin:8px 0;}
+
+/* ── TABLES ── */
+.tbl-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(30,74,140,0.06);}
+.tbl-hd{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.tbl-title{font-family:'Sora',sans-serif;font-size:13px;font-weight:700;color:var(--navy-600);letter-spacing:0.5px;}
+.tbl-scroll{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead th{
+  padding:9px 14px;text-align:right;
+  font-size:10px;letter-spacing:1px;text-transform:uppercase;
+  color:var(--text3);border-bottom:1px solid var(--border);
+  background:var(--bg3);white-space:nowrap;font-weight:600;
+}
+thead th:first-child{text-align:left;}
+tbody tr{border-bottom:1px solid rgba(30,74,140,0.06);transition:background .12s;}
+tbody tr:hover{background:rgba(37,99,168,0.04);}
+tbody tr:last-child{border:none;}
+td{padding:11px 14px;text-align:right;white-space:nowrap;color:var(--text);}
+td:first-child{text-align:left;font-weight:600;}
+.up{color:#1A7A4A;}
+.dn{color:#C83030;}
+.nu{color:var(--text3);}
+.gold{color:var(--gold);}
+.teal{color:#1A8A8A;}
+.rgn{display:inline-block;padding:3px 9px;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:1px;background:rgba(37,99,168,0.1);color:var(--navy-600);}
+.nd{color:var(--text3);font-style:italic;font-size:11px;}
+.today-row{background:rgba(37,99,168,0.05)!important;}
+.today-row td:first-child{color:var(--gold)!important;}
+
+/* ── FAB IMPORT ── */
+.fab-wrap{position:fixed;bottom:28px;right:28px;z-index:200;}
+.fab-menu{
+  position:absolute;bottom:calc(100% + 10px);right:0;
+  background:#FFFFFF;border:1px solid var(--border2);
+  border-radius:10px;overflow:hidden;min-width:220px;
+  box-shadow:0 8px 40px rgba(30,74,140,0.18);
+  display:none;
+}
+.fab-menu.open{display:block;}
+.fab-item{
+  padding:11px 16px;font-size:12px;cursor:pointer;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+  transition:background .12s;color:var(--text);
+}
+.fab-item:last-child{border:none;}
+.fab-item:hover{background:rgba(37,99,168,0.06);}
+.fab-item .itag{
+  font-size:9px;background:rgba(37,99,168,0.1);color:var(--navy-600);
+  border-radius:4px;padding:2px 6px;font-weight:700;letter-spacing:1px;margin-left:auto;
+}
+.fab-btn{
+  width:52px;height:52px;border-radius:14px;border:none;cursor:pointer;
+  background:var(--navy-600);
+  border:1px solid var(--navy-500);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 20px rgba(30,74,140,0.3);
+  transition:all .2s;
+}
+.fab-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(30,74,140,0.45);}
+.fab-icon{width:22px;height:22px;stroke:#FFFFFF;fill:none;}
+.fab-item input[type=file]{display:none;}
+
+#toast{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(60px);
+  background:#FFFFFF;border:1px solid var(--border2);
+  border-radius:8px;padding:12px 20px;font-size:12px;
+  box-shadow:0 6px 32px rgba(30,74,140,0.15);
+  opacity:0;transition:all .3s;z-index:999;white-space:nowrap;
+  display:flex;align-items:center;gap:8px;color:var(--text);
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#toast.s{border-color:rgba(26,122,74,0.4);}
+#toast.e{border-color:rgba(200,48,48,0.4);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd-left">
+    <div class="pnj-badge">PNJ</div>
+    <div>
+      <div class="hd-title">Sinh Nhật PNJ 2026</div>
+      <div class="hd-sub">Chương trình 10/04/2026 – 03/05/2026</div>
+    </div>
+  </div>
+  <div class="hd-right">
+    <span class="updated-txt" id="updatedAt">Dữ liệu: 12/04/2026</span>
+    <div class="live-pill"><div class="live-dot"></div>Đang diễn ra</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ── TỔNG QUAN ── -->
+  <div class="section-hd"><div class="bar"></div><h2>Tổng quan</h2></div>
+  <div class="big3" id="big3Cards"></div>
+  <div class="divider"></div>
+
+  <!-- ── CHI NHÁNH ── -->
+  <div class="section-hd"><div class="bar"></div><h2>Kết quả theo Chi nhánh</h2></div>
+  <div class="tbl-card" style="margin-bottom:28px">
+    <div class="tbl-hd">
+      <div class="tbl-title">Theo vùng / Region</div>
+    </div>
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Vùng</th>
+            <th>Doanh thu</th><th>DT Cùng kỳ</th><th>SSCK DT</th>
+            <th>Kế hoạch</th><th>% Kế hoạch</th>
+            <th>Khách hàng</th><th>SSCK KH</th>
+            <th>KH Mới</th><th>SSCK KH Mới</th>
+            <th>KH Cũ</th><th>SSCK KH Cũ</th>
+          </tr>
+        </thead>
+        <tbody id="branchBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── THEO NGÀY ── -->
+  <div class="section-hd"><div class="bar"></div><h2>Kết quả theo Ngày</h2></div>
+  <div class="tbl-card">
+    <div class="tbl-hd">
+      <div class="tbl-title">Daily Performance</div>
+    </div>
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Ngày</th>
+            <th>Doanh thu</th><th>DT Cùng kỳ</th><th>SSCK DT</th>
+            <th>Kế hoạch</th><th>% Kế hoạch</th>
+            <th>Khách hàng</th><th>SSCK KH</th>
+            <th>KH Mới</th><th>SSCK KH Mới</th>
+            <th>KH Cũ</th><th>SSCK KH Cũ</th>
+          </tr>
+        </thead>
+        <tbody id="dayBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<!-- ── FAB IMPORT ── -->
+<div class="fab-wrap">
+  <div class="fab-menu" id="fabMenu">
+    <div class="fab-item" onclick="trig('Ov')">
+      <span>📊</span> Tổng quan <span class="itag">OVERVIEW</span>
+      <input type="file" id="fOv" accept=".xlsx,.xls" onchange="handleFile(this,'ov')">
+    </div>
+    <div class="fab-item" onclick="trig('Br')">
+      <span>🏬</span> Chi nhánh <span class="itag">BRANCH</span>
+      <input type="file" id="fBr" accept=".xlsx,.xls" onchange="handleFile(this,'br')">
+    </div>
+    <div class="fab-item" onclick="trig('Dy')">
+      <span>📅</span> Theo ngày <span class="itag">DAY</span>
+      <input type="file" id="fDy" accept=".xlsx,.xls" onchange="handleFile(this,'dy')">
+    </div>
+  </div>
+  <button class="fab-btn" onclick="toggleFab()" title="Import Excel">
+    <svg class="fab-icon" viewBox="0 0 24 24" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+  </button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+let OV = {"Doanh thu":164690670521,"Doanh thu (LY)":148076727029,"Khách hàng":12446,"Khách hàng (LY)":10726,"SSCK (Khách hàng)":0.1604,"SSCK (Doanh thu)":0.1122,"AOV":12801451.26,"AOV (LY)":13372774.05,"SSCK (AOV)":-0.0427,"KH Mới":4715,"KH Cũ":7731,"SSCK (KHC)":-0.3093,"SSCK (KHM)":0.209,"Kế hoạch doanh thu":1760000000000,"SSKH doanh thu":0.093574,"Kế hoạch Khách hàng Mới":39299,"SSKH KH Mới":0.119978,"Kế hoạch Khách hàng Cũ":61519,"SSKH KH Cũ":0.125668};
+
+let BR = [
+  {"REGION":"DNB","Doanh thu":26723451336,"Doanh thu (LY)":22889193009,"Khách hàng":1792,"Khách hàng (LY)":1353,"SSCK (Khách hàng)":0.3245,"SSCK (Doanh thu)":0.1675,"AOV":14492110.27,"AOV (LY)":16431581.49,"SSCK (AOV)":-0.1180,"KH Mới":664,"KH Cũ":1128,"SSCK (KHC)":-0.2751,"SSCK (KHM)":0.5195,"Doanh Thu kế hoạch":270300000000,"SSKH":0.098866},
+  {"REGION":"HCM","Doanh thu":53403148048,"Doanh thu (LY)":50053392541,"Khách hàng":3802,"Khách hàng (LY)":3684,"SSCK (Khách hàng)":0.0320,"SSCK (Doanh thu)":0.0669,"AOV":13560982.24,"AOV (LY)":13171945.41,"SSCK (AOV)":0.0295,"KH Mới":1259,"KH Cũ":2543,"SSCK (KHC)":-0.4942,"SSCK (KHM)":0.0536,"Doanh Thu kế hoạch":555780000000,"SSKH":0.096087},
+  {"REGION":"MBC","Doanh thu":32510190452,"Doanh thu (LY)":27165412846,"Khách hàng":2902,"Khách hàng (LY)":2256,"SSCK (Khách hàng)":0.2863,"SSCK (Doanh thu)":0.1967,"AOV":10913122.00,"AOV (LY)":11694107.98,"SSCK (AOV)":-0.0668,"KH Mới":1335,"KH Cũ":1567,"SSCK (KHC)":0.0654,"SSCK (KHM)":0.3310,"Doanh Thu kế hoạch":359000000000,"SSKH":0.090558},
+  {"REGION":"MTG","Doanh thu":18285146107,"Doanh thu (LY)":14493778880,"Khách hàng":1300,"Khách hàng (LY)":1108,"SSCK (Khách hàng)":0.1733,"SSCK (Doanh thu)":0.2616,"AOV":13655822.34,"AOV (LY)":12837713.80,"SSCK (AOV)":0.0637,"KH Mới":472,"KH Cũ":828,"SSCK (KHC)":-0.2976,"SSCK (KHM)":0.0826,"Doanh Thu kế hoạch":187620000000,"SSKH":0.097458},
+  {"REGION":"MTY","Doanh thu":22466279968,"Doanh thu (LY)":20153921840,"Khách hàng":1766,"Khách hàng (LY)":1443,"SSCK (Khách hàng)":0.2238,"SSCK (Doanh thu)":0.1147,"AOV":12384939.34,"AOV (LY)":13645173.89,"SSCK (AOV)":-0.0924,"KH Mới":645,"KH Cũ":1121,"SSCK (KHC)":-0.2935,"SSCK (KHM)":0.2170,"Doanh Thu kế hoạch":228000000000,"SSKH":0.098536},
+  {"REGION":"TNN","Doanh thu":11302454610,"Doanh thu (LY)":13321027913,"Khách hàng":933,"Khách hàng (LY)":919,"SSCK (Khách hàng)":0.0152,"SSCK (Doanh thu)":-0.1515,"AOV":11884810.32,"AOV (LY)":14007390.02,"SSCK (AOV)":-0.1515,"KH Mới":349,"KH Cũ":584,"SSCK (KHC)":-0.4307,"SSCK (KHM)":0.1405,"Doanh Thu kế hoạch":159300000000,"SSKH":0.070951}
+];
+
+let DY = [
+  {"Date":"2026-04-10","Doanh thu":52248960000,"Doanh thu (LY)":39690690000,"Khách hàng":3733,"Khách hàng (LY)":3337,"SSCK (Khách hàng)":0.1187,"SSCK (Doanh thu)":0.3164,"AOV":13826132.86,"AOV (LY)":11774159.55,"SSCK (AOV)":0.1743,"KH Mới":1454,"KH Cũ":2279,"SSCK (KHC)":-0.3056,"SSCK (KHM)":0.1698,"Doanh thu kế hoạch":66000000000,"SSKH":0.791651},
+  {"Date":"2026-04-11","Doanh thu":57621250000,"Doanh thu (LY)":46793980000,"Khách hàng":4480,"Khách hàng (LY)":3472,"SSCK (Khách hàng)":0.2903,"SSCK (Doanh thu)":0.2314,"AOV":12736793.10,"AOV (LY)":13339220.15,"SSCK (AOV)":-0.0452,"KH Mới":1668,"KH Cũ":2812,"SSCK (KHC)":-0.2547,"SSCK (KHM)":0.3517,"Doanh thu kế hoạch":73000000000,"SSKH":0.789332},
+  {"Date":"2026-04-12","Doanh thu":54820460000,"Doanh thu (LY)":61592050000,"Khách hàng":4512,"Khách hàng (LY)":4162,"SSCK (Khách hàng)":0.0841,"SSCK (Doanh thu)":-0.1099,"AOV":12016760.74,"AOV (LY)":14685753.67,"SSCK (AOV)":-0.1817,"KH Mới":1666,"KH Cũ":2846,"SSCK (KHC)":-0.3779,"SSCK (KHM)":0.1226,"Doanh thu kế hoạch":76000000000,"SSKH":0.721322},
+  {"Date":"2026-04-13","Doanh thu":null,"Doanh thu (LY)":null,"Khách hàng":null,"Khách hàng (LY)":null,"SSCK (Khách hàng)":null,"SSCK (Doanh thu)":null,"AOV":null,"AOV (LY)":null,"SSCK (AOV)":null,"KH Mới":null,"KH Cũ":null,"SSCK (KHC)":null,"SSCK (KHM)":null,"Doanh thu kế hoạch":64000000000,"SSKH":0},
+  {"Date":"2026-04-14","Doanh thu":null,"Doanh thu (LY)":null,"Khách hàng":null,"Khách hàng (LY)":null,"SSCK (Khách hàng)":null,"SSCK (Doanh thu)":null,"AOV":null,"AOV (LY)":null,"SSCK (AOV)":null,"KH Mới":null,"KH Cũ":null,"SSCK (KHC)":null,"SSCK (KHM)":null,"Doanh thu kế hoạch":65000000000,"SSKH":0},
+  {"Date":"2026-04-15","Doanh thu":null,"Doanh thu (LY)":null,"Khách hàng":null,"Khách hàng (LY)":null,"SSCK (Khách hàng)":null,"SSCK (Doanh thu)":null,"AOV":null,"AOV (LY)":null,"SSCK (AOV)":null,"KH Mới":null,"KH Cũ":null,"SSCK (KHC)":null,"SSCK (KHM)":null,"Doanh thu kế hoạch":71000000000,"SSKH":0},
+  {"Date":"2026-04-16","Doanh thu":null,"Doanh thu (LY)":null,"Khách hàng":null,"Khách hàng (LY)":null,"SSCK (Khách hàng)":null,"SSCK (Doanh thu)":null,"AOV":null,"AOV (LY)":null,"SSCK (AOV)":null,"KH Mới":null,"KH Cũ":null,"SSCK (KHC)":null,"SSCK (KHM)":null,"Doanh thu kế hoạch":69000000000,"SSKH":0},
+  {"Date":"2026-04-17","Doanh thu":null,"Doanh thu (LY)":null,"Khách hàng":null,"Khách hàng (LY)":null,"SSCK (Khách hàng)":null,"SSCK (Doanh thu)":null,"AOV":null,"AOV (LY)":null,"SSCK (AOV)":null,"KH Mới":null,"KH Cũ":null,"SSCK (KHC)":null,"SSCK (KHM)":null,"Doanh thu kế hoạch":74000000000,"SSKH":0},
+  {"Date":"2026-04-18","Doanh thu":null,"Doanh thu (LY)":null,"Khách hàng":null,"Khách hàng (LY)":null,"SSCK (Khách hàng)":null,"SSCK (Doanh thu)":null,"AOV":null,"AOV (LY)":null,"SSCK (AOV)":null,"KH Mới":null,"KH Cũ":null,"SSCK (KHC)":null,"SSCK (KHM)":null,"Doanh thu kế hoạch":86000000000,"SSKH":0},
+  {"Date":"2026-04-19","Doanh thu":null,"Doanh thu (LY)":null,"Khách hàng":null,"Khách hàng (LY)":null,"SSCK (Khách hàng)":null,"SSCK (Doanh thu)":null,"AOV":null,"AOV (LY)":null,"SSCK (AOV)":null,"KH Mới":null,"KH Cũ":null,"SSCK (KHC)":null,"SSCK (KHM)":null,"Doanh thu kế hoạch":85000000000,"SSKH":0}
+];
+
+// ── FORMAT ────────────────────────────────────────────────────────────────
+const ty = v => v==null||isNaN(v)?'–': v>=1e12?(v/1e12).toFixed(2)+' nghìn tỷ': v>=1e9?(v/1e9).toFixed(1)+' tỷ': v>=1e6?(v/1e6).toFixed(0)+' tr':''+Math.round(v);
+const pct = v => v==null||isNaN(v)?'–':(v>=0?'+':'')+(v*100).toFixed(1)+'%';
+const num = v => v==null||isNaN(v)?'–':new Intl.NumberFormat('vi-VN').format(Math.round(v));
+const aov = v => v==null||isNaN(v)?'–':(v/1e6).toFixed(2)+' tr';
+const pc = v => v==null||isNaN(v)?'nu':v>=0?'up':'dn';
+const chip = (v,lbl) => `<span class="chip chip-${pc(v)}">${pct(v)}</span><span class="kpi-foot-lbl">${lbl}</span>`;
+
+const fDate = d => {
+  if(!d) return '–';
+  const s = typeof d==='string'?d:(d instanceof Date?d.toISOString().slice(0,10):String(d));
+  const p = s.slice(0,10).split('-');
+  return p.length===3?`${p[2]}/${p[1]}`:s;
+};
+const isToday = d => {
+  const s = typeof d==='string'?d:(d instanceof Date?d.toISOString().slice(0,10):String(d));
+  return s.slice(0,10) === '2026-04-13';
+};
+
+// ── OVERVIEW ──────────────────────────────────────────────────────────────
+function renderOV() {
+  const d = OV;
+
+  const dt      = d['Doanh thu']||0;
+  const planDT  = 1760000000000; // fixed 1,760 tỷ
+  const pDT     = dt/planDT;
+  const ssckDT  = d['SSCK (Doanh thu)'];
+
+  const khMoi   = d['KH Mới']||0;
+  const khMoiLY = Math.round(khMoi/(1+(d['SSCK (KHM)']||0)));
+  const planKHM = d['Kế hoạch Khách hàng Mới']||1;
+  const pKHM    = khMoi/planKHM;
+  const ssckKHM = d['SSCK (KHM)'];
+
+  const khCu    = d['KH Cũ']||0;
+  const khCuLY  = Math.round(khCu/(1+(d['SSCK (KHC)']||0)));
+  const planKHC = d['Kế hoạch Khách hàng Cũ']||1;
+  const pKHC    = khCu/planKHC;
+  const ssckKHC = d['SSCK (KHC)'];
+
+  const mainColor = () => 'var(--text)';
+
+  // helper: format số gọn
+  const fmtSSCK = (v, ck) => {
+    const sign = v >= 0 ? '+' : '';
+    const pctStr = `<span class="${pc(v)}">${sign}${(v*100).toFixed(1)}%</span>`;
+    return `${pctStr} so với cùng kỳ (CK: <strong>${ck}</strong>)`;
+  };
+
+  function card(cls, label, mainVal, line1, line2) {
+    return `<div class="metric-card ${cls}">
+      <div class="mc-label">${label}</div>
+      <div class="mc-value" style="color:var(--text)">${mainVal}</div>
+      <div class="mc-lines">
+        <div class="mc-line">${line1}</div>
+        <div class="mc-line">${line2}</div>
+      </div>
+    </div>`;
+  }
+
+  const dtCard = card('dt-card', 'Doanh thu lũy kế', ty(dt),
+    `Kế hoạch: <span class="v-gold">1.760 tỷ</span> — hoàn thành <strong>${(pDT*100).toFixed(1)}%</strong>`,
+    `${fmtSSCK(ssckDT, ty(d['Doanh thu (LY)']))}`
+  );
+
+  const khmCard = card('khm-card', 'Khách hàng Mới', num(khMoi),
+    `Kế hoạch: <span class="v-gold">${num(planKHM)}</span> — hoàn thành <strong>${(pKHM*100).toFixed(1)}%</strong>`,
+    `${fmtSSCK(ssckKHM, num(khMoiLY))}`
+  );
+
+  const khcCard = card('khc-card', 'Khách hàng Cũ', num(khCu),
+    `Kế hoạch: <span class="v-gold">${num(planKHC)}</span> — hoàn thành <strong>${(pKHC*100).toFixed(1)}%</strong>`,
+    `${fmtSSCK(ssckKHC, num(khCuLY))}`
+  );
+
+  document.getElementById('big3Cards').innerHTML = dtCard + khmCard + khcCard;
+}
+
+// ── BRANCH ────────────────────────────────────────────────────────────────
+function renderBR() {
+  const sorted = [...BR].sort((a,b)=>(b['Doanh thu']||0)-(a['Doanh thu']||0));
+  document.getElementById('branchBody').innerHTML = sorted.map(r=>{
+    const dt=r['Doanh thu']||0, kh=r['Doanh Thu kế hoạch']||r['Doanh thu kế hoạch']||0;
+    const pp=kh?dt/kh:null;
+    return `<tr>
+      <td><span class="rgn">${r['REGION']||'–'}</span></td>
+      <td>${ty(dt)}</td>
+      <td>${ty(r['Doanh thu (LY)'])}</td>
+      <td class="${pc(r['SSCK (Doanh thu)'])}">${pct(r['SSCK (Doanh thu)'])}</td>
+      <td class="gold">${ty(kh)}</td>
+      <td>${pp!=null?(pp*100).toFixed(1)+'%':'–'}</td>
+      <td>${num(r['Khách hàng'])}</td>
+      <td class="${pc(r['SSCK (Khách hàng)'])}">${pct(r['SSCK (Khách hàng)'])}</td>
+      <td>${num(r['KH Mới'])}</td>
+      <td class="${pc(r['SSCK (KHM)'])}">${pct(r['SSCK (KHM)'])}</td>
+      <td>${num(r['KH Cũ'])}</td>
+      <td class="${pc(r['SSCK (KHC)'])}">${pct(r['SSCK (KHC)'])}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── DAY ───────────────────────────────────────────────────────────────────
+function renderDY() {
+  const sorted = [...DY].sort((a,b)=>String(a['Date']||'').localeCompare(String(b['Date']||'')));
+  document.getElementById('dayBody').innerHTML = sorted.map(r=>{
+    const dt=r['Doanh thu'], kh=r['Doanh thu kế hoạch']||r['Kế hoạch']||0;
+    const has=dt!=null&&!isNaN(dt);
+    const pp=(has&&kh)?dt/kh:null;
+    const td=isToday(r['Date'])?' class="today-row"':'';
+    return `<tr${td}>
+      <td>${fDate(r['Date'])}</td>
+      <td>${has?ty(dt):'<span class="nd">Chưa có</span>'}</td>
+      <td>${has?ty(r['Doanh thu (LY)']):'–'}</td>
+      <td class="${has?pc(r['SSCK (Doanh thu)']):'nu'}">${has?pct(r['SSCK (Doanh thu)']):'–'}</td>
+      <td class="gold">${ty(kh)}</td>
+      <td>${pp!=null?(pp*100).toFixed(1)+'%':'–'}</td>
+      <td>${has?num(r['Khách hàng']):'–'}</td>
+      <td class="${has?pc(r['SSCK (Khách hàng)']):'nu'}">${has?pct(r['SSCK (Khách hàng)']):'–'}</td>
+      <td>${has?num(r['KH Mới']):'–'}</td>
+      <td class="${has?pc(r['SSCK (KHM)']):'nu'}">${has?pct(r['SSCK (KHM)']):'–'}</td>
+      <td>${has?num(r['KH Cũ']):'–'}</td>
+      <td class="${has?pc(r['SSCK (KHC)']):'nu'}">${has?pct(r['SSCK (KHC)']):'–'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── FAB ───────────────────────────────────────────────────────────────────
+function toggleFab(){document.getElementById('fabMenu').classList.toggle('open');}
+document.addEventListener('click',e=>{if(!e.target.closest('.fab-wrap'))document.getElementById('fabMenu').classList.remove('open');});
+function trig(id){document.getElementById('f'+id).click();}
+
+function handleFile(inp,type){
+  const f=inp.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const wb=XLSX.read(e.target.result,{type:'binary',cellDates:true});
+      const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:null});
+      if(type==='ov'){
+        const row=rows[0]||{};
+        // support both old 'Kế hoạch' and new 'Kế hoạch doanh thu'
+        if(row['Kế hoạch']&&!row['Kế hoạch doanh thu']) row['Kế hoạch doanh thu']=row['Kế hoạch'];
+        if(row['SSKH']&&!row['SSKH doanh thu']) row['SSKH doanh thu']=row['SSKH'];
+        OV=row;renderOV();toast('Đã cập nhật Tổng quan','s');
+      }
+      else if(type==='br'){BR=rows;renderBR();toast('Đã cập nhật Chi nhánh','s');}
+      else if(type==='dy'){DY=rows;renderDY();toast('Đã cập nhật Theo ngày','s');}
+    }catch(err){toast('Lỗi đọc file: '+err.message,'e');}
+    inp.value='';
+  };
+  r.readAsBinaryString(f);
+  document.getElementById('fabMenu').classList.remove('open');
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────
+let tTimer;
+function toast(msg,type){
+  const el=document.getElementById('toast');
+  el.textContent=(type==='s'?'✓ ':'✕ ')+msg;
+  el.className='show '+type;
+  clearTimeout(tTimer);
+  tTimer=setTimeout(()=>el.className='',3000);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+renderOV(); renderBR(); renderDY();
+</script>
+</body>
+</html>
